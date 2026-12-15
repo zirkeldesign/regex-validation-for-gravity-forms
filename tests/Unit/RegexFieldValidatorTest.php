@@ -332,3 +332,59 @@ describe('Compound preset pattern matching', function () {
         });
     });
 });
+
+describe('server-side validation (gform_field_validation)', function () {
+    // The constructor only registers WordPress hooks, which the unit suite has no stubs for.
+    $validator = fn (): RegexFieldValidator => (new ReflectionClass(RegexFieldValidator::class))->newInstanceWithoutConstructor();
+
+    // Form meta as Gravity Forms decodes it: json_decode(..., true) turns numeric keys into ints.
+    $advancedNameField = fn (array $inputs = [['id' => '1.3'], ['id' => '1.6']]): object => (object) [
+        'id' => 1,
+        'type' => 'name',
+        'regexPattern' => '',
+        'regexMessage' => '',
+        'regexPatterns' => json_decode('{"3":{"pattern":"/^[a-z]+$/i","message":"Letters only"}}', true),
+        'inputs' => $inputs,
+    ];
+
+    $valid = ['is_valid' => true, 'message' => ''];
+
+    it('rejects a violating value in Advanced Mode', function () use ($validator, $advancedNameField, $valid) {
+        $result = $validator()->validateRegex($valid, ['1.3' => 'John123', '1.6' => 'Smith'], [], $advancedNameField());
+
+        expect($result)->toBe(['is_valid' => false, 'message' => 'Letters only']);
+    });
+
+    it('accepts a matching value in Advanced Mode', function () use ($validator, $advancedNameField, $valid) {
+        expect($validator()->validateRegex($valid, ['1.3' => 'John', '1.6' => 'Smith'], [], $advancedNameField()))
+            ->toBe($valid);
+    });
+
+    it('skips hidden inputs in Advanced Mode', function () use ($validator, $advancedNameField, $valid) {
+        $field = $advancedNameField([['id' => '1.3', 'isHidden' => true], ['id' => '1.6']]);
+
+        expect($validator()->validateRegex($valid, ['1.3' => 'John123'], [], $field))->toBe($valid);
+    });
+
+    it('prepares the client config for int input keys without a TypeError', function () use ($validator, $advancedNameField) {
+        $config = (new ReflectionMethod(RegexFieldValidator::class, 'prepareAdvancedFieldConfig'))
+            ->invoke($validator(), $field = $advancedNameField(), $field->regexPatterns);
+
+        expect($config['inputs'])->toBe([['inputNumber' => 3, 'pattern' => '^[a-z]+$', 'message' => 'Letters only']]);
+    });
+
+    it('escapes the Advanced Mode message', function () use ($validator, $advancedNameField, $valid) {
+        $field = $advancedNameField();
+        $field->regexPatterns[3]['message'] = '<img src=x onerror=alert(1)>';
+
+        expect($validator()->validateRegex($valid, ['1.3' => 'John123'], [], $field)['message'])
+            ->toBe('&lt;img src=x onerror=alert(1)&gt;');
+    });
+
+    it('escapes the simple mode message', function () use ($validator, $valid) {
+        $field = (object) ['id' => 2, 'type' => 'text', 'regexPattern' => '/^\d+$/', 'regexMessage' => '<b>Digits</b> only'];
+
+        expect($validator()->validateRegex($valid, 'abc', [], $field))
+            ->toBe(['is_valid' => false, 'message' => '&lt;b&gt;Digits&lt;/b&gt; only']);
+    });
+});

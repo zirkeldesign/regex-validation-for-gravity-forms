@@ -391,8 +391,9 @@ class RegexFieldValidator
         foreach ($valuesToTest as $singleValue) {
             if ($singleValue !== '' && ! preg_match($pattern, $singleValue)) {
                 $result['is_valid'] = false;
+                // Gravity Forms prints validation_message unescaped.
                 $result['message'] = ! empty($field->regexMessage)
-                    ? $field->regexMessage
+                    ? esc_html($field->regexMessage)
                     : esc_html__('Please enter a valid value', 'regex-validation-for-gravity-forms');
 
                 break;
@@ -407,7 +408,7 @@ class RegexFieldValidator
      *
      * @param  array{is_valid: bool, message: string}  $result
      * @param  array<string, mixed>  $form
-     * @param  array<string, array{pattern: string, message: string}>  $patterns
+     * @param  array<int|string, array{pattern: string, message: string}>  $patterns
      * @return array{is_valid: bool, message: string}
      */
     private function validateAdvancedMode(array $result, mixed $value, array $form, object $field, array $patterns): array
@@ -443,7 +444,7 @@ class RegexFieldValidator
                     sprintf(
                         /* translators: 1: input number, 2: field ID */
                         esc_html__('Invalid regex pattern for input %1$s on field ID %2$d.', 'regex-validation-for-gravity-forms'),
-                        esc_html($inputNumber),
+                        esc_html((string) $inputNumber),
                         absint($field->id)
                     ),
                     '1.0.0'
@@ -471,7 +472,8 @@ class RegexFieldValidator
 
         if ($hasError) {
             $result['is_valid'] = false;
-            $result['message'] = $errorMessage;
+            // Gravity Forms prints validation_message unescaped.
+            $result['message'] = esc_html($errorMessage);
         }
 
         return $result;
@@ -481,9 +483,9 @@ class RegexFieldValidator
      * Check if a specific input within a compound field is hidden
      *
      * @param  object  $field  The field object
-     * @param  string  $inputNumber  The input number (e.g., '1', '3', '5')
+     * @param  string|int  $inputNumber  The input number (e.g., '1', '3', '5'); int when Gravity Forms decoded the form meta
      */
-    private function isInputHidden(object $field, string $inputNumber): bool
+    private function isInputHidden(object $field, string|int $inputNumber): bool
     {
         if (! isset($field->inputs) || ! is_array($field->inputs)) {
             return false;
@@ -495,7 +497,7 @@ class RegexFieldValidator
             $parts = explode('.', $inputId);
             $currentInputNumber = end($parts);
 
-            if ($currentInputNumber === $inputNumber) {
+            if ($currentInputNumber === (string) $inputNumber) {
                 return ! empty($input['isHidden']);
             }
         }
@@ -656,7 +658,7 @@ class RegexFieldValidator
     /**
      * Prepare field configuration for advanced mode client-side validation
      *
-     * @param  array<string, array{pattern: string, message: string}>  $patterns
+     * @param  array<int|string, array{pattern: string, message: string}>  $patterns
      * @return array<string, mixed>|null
      */
     private function prepareAdvancedFieldConfig(object $field, array $patterns): ?array
@@ -703,11 +705,9 @@ class RegexFieldValidator
             return false;
         }
 
-        if (empty($field->regexPattern)) {
-            return false;
-        }
-
-        return true;
+        // Advanced Mode clears regexPattern and stores per-input rules in regexPatterns.
+        return ! empty($field->regexPattern)
+            || (! empty($field->regexPatterns) && is_array($field->regexPatterns));
     }
 
     /**
