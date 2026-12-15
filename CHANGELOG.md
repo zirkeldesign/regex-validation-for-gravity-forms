@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- The field editor warns under a pattern that PHP cannot compile, for example one without delimiters such as `^\d+$`. Such a pattern was skipped without notice, so the field accepted any value. A pattern that only the browser cannot run gets a milder note, because it is still checked on submit.
+
+### Changed
+
+- The workflows run with a read-only `GITHUB_TOKEN` and no longer keep it in the checkout, so build and install steps cannot use it.
+
 ## [1.1.6] - 2026-12-15
 
 ### Security

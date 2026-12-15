@@ -302,9 +302,14 @@ class RegexFieldValidator
                     window.gfRegexValidation = window.gfRegexValidation || {};
                     window.gfRegexValidation.presets = presets;
                     window.gfRegexValidation.fieldTypes = fieldTypes;
+                    window.gfRegexValidation.patternWarnings = %s;
                 })();',
                 wp_json_encode($presets),
-                wp_json_encode($fieldTypes)
+                wp_json_encode($fieldTypes),
+                wp_json_encode([
+                    'invalid' => __('This pattern is not valid, so the field is not validated at all. Check the delimiters (for example /…/u) and the modifiers.', 'regex-validation-for-gravity-forms'),
+                    'server-only' => __('Browsers cannot run this pattern, so it is only checked when the form is submitted. If it contains a syntax error, it is not checked at all.', 'regex-validation-for-gravity-forms'),
+                ])
             ),
             'before'
         );

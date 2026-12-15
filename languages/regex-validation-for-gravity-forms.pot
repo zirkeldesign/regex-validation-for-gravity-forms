@@ -323,3 +323,11 @@ msgstr ""
 #, php-format
 msgid "Invalid regex pattern for input %1$s on field ID %2$d."
 msgstr ""
+
+#: src/RegexFieldValidator.php:310
+msgid "This pattern is not valid, so the field is not validated at all. Check the delimiters (for example /…/u) and the modifiers."
+msgstr ""
+
+#: src/RegexFieldValidator.php:311
+msgid "Browsers cannot run this pattern, so it is only checked when the form is submitted. If it contains a syntax error, it is not checked at all."
+msgstr ""
