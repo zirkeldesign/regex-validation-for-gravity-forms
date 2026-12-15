@@ -323,3 +323,11 @@ msgstr "Kanadische Postleitzahl"
 #: src/CompoundFieldPresets.php:248
 msgid "Postal Code (International)"
 msgstr "Postleitzahl (international)"
+
+#: src/RegexFieldValidator.php:310
+msgid "This pattern is not valid, so the field is not validated at all. Check the delimiters (for example /…/u) and the modifiers."
+msgstr "Dieses Muster ist ungültig, deshalb wird das Feld gar nicht geprüft. Prüfen Sie die Begrenzer (zum Beispiel /…/u) und die Modifikatoren."
+
+#: src/RegexFieldValidator.php:311
+msgid "Browsers cannot run this pattern, so it is only checked when the form is submitted. If it contains a syntax error, it is not checked at all."
+msgstr "Browser können dieses Muster nicht ausführen, deshalb wird es erst beim Absenden geprüft. Enthält es einen Syntaxfehler, wird es gar nicht geprüft."

@@ -10,6 +10,90 @@
 	// Cache reference to global config object
 	const config = window.gfRegexValidation || {};
 
+	const bracketDelimiters = { '(': ')', '[': ']', '{': '}', '<': '>' };
+
+	/**
+	 * Mirrors how PHP splits a pattern into delimiters, body and modifiers.
+	 * Returns 'invalid' when PHP is certain to reject it, 'server-only' when
+	 * only the browser cannot run it, and '' when it is fine.
+	 */
+	function checkPattern( pattern ) {
+		pattern = pattern.trim();
+
+		if ( pattern === '' ) {
+			return '';
+		}
+
+		const open = pattern[ 0 ];
+
+		if ( /[\\\sa-zA-Z0-9]/.test( open ) ) {
+			return 'invalid';
+		}
+
+		const close = bracketDelimiters[ open ] || open;
+		let depth = 0;
+		let end = -1;
+
+		for ( let i = 1; i < pattern.length; i++ ) {
+			const char = pattern[ i ];
+
+			if ( char === '\\' ) {
+				i++;
+			} else if ( close !== open && char === open ) {
+				depth++;
+			} else if ( char === close && depth > 0 ) {
+				depth--;
+			} else if ( char === close ) {
+				end = i;
+				break;
+			}
+		}
+
+		if (
+			end === -1 ||
+			! /^[imsxuADSUXJnr]*$/.test( pattern.slice( end + 1 ) )
+		) {
+			return 'invalid';
+		}
+
+		try {
+			new RegExp( pattern.slice( 1, end ), 'u' );
+		} catch ( e ) {
+			return 'server-only';
+		}
+
+		return '';
+	}
+
+	function showPatternWarning( $input ) {
+		const result = checkPattern( String( $input.val() || '' ) );
+		const messages = config.patternWarnings || {};
+		let $warning = $input.next( '.regex-pattern-warning' );
+
+		if ( result === '' ) {
+			$warning.remove();
+			return;
+		}
+
+		if ( ! $warning.length ) {
+			$warning = $( '<p>' )
+				.addClass( 'regex-pattern-warning' )
+				.attr( 'role', 'alert' )
+				.css( { color: '#b32d2e', margin: '4px 0 8px' } );
+			$input.after( $warning );
+		}
+
+		$warning.text( messages[ result ] || '' );
+	}
+
+	$( document ).on(
+		'input',
+		'#field_regex_pattern, .input-pattern',
+		function () {
+			showPatternWarning( $( this ) );
+		}
+	);
+
 	// Wait for DOM to be ready before modifying fieldSettings
 	$( document ).ready( function () {
 		const fieldTypes = config.fieldTypes || [];
@@ -55,6 +139,8 @@
 
 			$( '#field_regex_preset' ).val( selectedPreset );
 		}
+
+		showPatternWarning( $( '#field_regex_pattern' ) );
 
 		// Populate advanced mode UI with available inputs
 		populateAdvancedInputs( field );
@@ -184,6 +270,7 @@
 			SetFieldProperty( 'regexMessage', preset.message );
 			$( '#field_regex_pattern' ).val( preset.pattern );
 			$( '#field_regex_message' ).val( preset.message );
+			showPatternWarning( $( '#field_regex_pattern' ) );
 		}
 	};
 
@@ -427,6 +514,7 @@
 				row.find( '.input-message' ).val(
 					inputPresets[ selectedKey ].message
 				);
+				showPatternWarning( row.find( '.input-pattern' ) );
 				saveAdvancedPatterns();
 			}
 		} );
@@ -481,6 +569,8 @@
 					.text( 'Message:' )
 			)
 			.append( messageInput );
+
+		showPatternWarning( patternInput );
 
 		$( '#regex_advanced_inputs_container' ).append( row );
 	}
