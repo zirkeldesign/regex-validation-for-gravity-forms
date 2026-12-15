@@ -4,7 +4,7 @@ Tags: gravity forms, regex, validation, unicode, pattern
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,12 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/regex-validatio
 3. Client-side validation error message
 
 == Changelog ==
+
+= 1.1.6 =
+* Security: Advanced Mode rules for Name and Address fields are now enforced on the server too, not only in the browser.
+* Security: custom validation messages are now escaped before they are shown.
+* Fixed: forms with an Advanced Mode field no longer fail to load with a PHP error.
+* Note: forms using Advanced Mode now reject submissions on the server that before were only rejected in the browser.
 
 = 1.1.5 =
 * Fixed: the Regex Validation settings were missing from the form editor since version 1.1.0. Rules saved earlier kept working.
