@@ -37,3 +37,31 @@ if (! function_exists('apply_filters')) {
         return $value;
     }
 }
+
+if (! function_exists('esc_html')) {
+    function esc_html(string $text): string
+    {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (! function_exists('absint')) {
+    function absint(mixed $value): int
+    {
+        return abs((int) $value);
+    }
+}
+
+if (! function_exists('_doing_it_wrong')) {
+    function _doing_it_wrong(string $function_name, string $message, string $version): void {}
+}
+
+if (! function_exists('rgar')) {
+    /**
+     * @param  array<int|string, mixed>  $array
+     */
+    function rgar(array $array, string $prop, mixed $default = null): mixed
+    {
+        return $array[$prop] ?? $default;
+    }
+}

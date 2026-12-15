@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Security
+
+- Advanced Mode rules (per-input patterns for Name and Address fields) are now enforced on the server. Before, only the browser checked them, so a submission without JavaScript or through the Gravity Forms REST API was accepted with values that broke the rules.
+- Custom validation messages are now escaped before Gravity Forms shows them, so a message cannot add markup or scripts to the form page.
+
+### Fixed
+
+- A form with an Advanced Mode field no longer fails to render with a PHP `TypeError`.
+
 ## [1.1.5] - 2026-11-27
 
 ### Fixed
