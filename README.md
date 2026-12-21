@@ -1,6 +1,10 @@
+![Regex Validation for Gravity Forms](.wordpress-org/banner-1544x500.png)
+
 # Regex Validation for Gravity Forms
 
 Adds custom regex validation with Unicode support and presets to Gravity Forms fields. Includes both server-side (PHP) and client-side (JavaScript) validation.
+
+On WordPress.org: [wordpress.org/plugins/regex-validation-for-gravity-forms](https://wordpress.org/plugins/regex-validation-for-gravity-forms/).
 
 ## Features
 
