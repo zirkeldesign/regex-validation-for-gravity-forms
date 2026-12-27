@@ -4,7 +4,7 @@ Tags: gravity forms, regex, validation, unicode, pattern
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,9 @@ Please open an issue on [GitHub](https://github.com/zirkeldesign/regex-validatio
 3. Client-side validation error message
 
 == Changelog ==
+
+= 1.1.7 =
+* Added: the field editor warns under a pattern that PHP cannot compile, for example one without delimiters. Such a pattern was skipped without notice, so the field accepted any value.
 
 = 1.1.6 =
 * Security: Advanced Mode rules for Name and Address fields are now enforced on the server too, not only in the browser.
